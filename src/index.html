@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Policy Assistant</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">PH</div>
+      <div>
+        <div class="brand-title">Policy Hub</div>
+        <div class="brand-sub">HR &amp; Leave Assistant</div>
+      </div>
+    </div>
+
+    <button id="nav-chat" class="nav-btn active" onclick="showTab('chat')">💬 Policy Assistant</button>
+    <button id="nav-history" class="nav-btn" onclick="showTab('history')">🕒 Chat History</button>
+    <button id="nav-about" class="nav-btn" onclick="showTab('about')">ℹ️ About</button>
+
+    <div class="side-card">
+      <div class="side-label">📄 Supported Document</div>
+      <div class="doc-item"><span>leave_policy.pdf (7 pages)</span><span style="color:#4ade80;">✔</span></div>
+    </div>
+
+    <div class="recent-list">
+      <div class="side-label">🕒 Recent Questions</div>
+      <div id="recent-items"></div>
+    </div>
+
+    <div class="side-wave">
+      <strong>Need help?</strong>
+      Ask anything about our HR &amp; leave policies.
+    </div>
+  </aside>
+
+  <section class="main">
+    <div class="main-header">
+      <div class="header-left">
+        <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('collapsed')" title="Toggle sidebar">☰</button>
+        <div class="bot-avatar">🤖</div>
+        <div>
+          <h1>Policy Assistant</h1>
+          <p>Ask anything about our HR policies. Our AI agents will find, verify and give you the right answer.</p>
+        </div>
+      </div>
+      <span class="online-pill">● Online</span>
+    </div>
+
+    <!-- Page 1: Chat -->
+    <div id="chat-view" class="chat-area"></div>
+
+    <!-- Page 2: Retrieved Chunks -->
+    <div id="chunks-view" class="page-view hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2 style="margin:0;">Retrieved Document Chunks</h2>
+        <button class="pill pill-blue" style="border:none;cursor:pointer;" onclick="showTab('chat')">← Back to Chat</button>
+      </div>
+      <div id="chunks-page-body" class="msg-box">Ask a question in Policy Assistant to see the top 3 retrieved chunks here.</div>
+    </div>
+
+    <!-- Page 3: Chat History -->
+    <div id="history-view" class="page-view hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2 style="margin:0;">Chat History</h2>
+        <button class="pill pill-red" style="border:none;cursor:pointer;" onclick="clearHistory()">Clear History</button>
+      </div>
+      <div class="history-grid">
+        <div id="history-list"></div>
+        <div id="history-detail" class="msg-box">Select a question on the left to view its verified answer.</div>
+      </div>
+    </div>
+
+    <!-- Page 4: About -->
+    <div id="about-view" class="page-view hidden">
+      <h2>About Policy Assistant</h2>
+      <p>Policy Assistant is a two-agent Retrieval Augmented Generation (RAG) system that answers HR and leave policy questions from <code>data/leave_policy.pdf</code> and verifies every statement before replying.</p>
+      <h3>Technologies Used</h3>
+      <div class="tech-badges">
+        <span class="pill pill-blue">Python</span>
+        <span class="pill pill-blue">ChromaDB</span>
+        <span class="pill pill-blue">Sentence Transformers (all-MiniLM-L6-v2)</span>
+        <span class="pill pill-blue">Groq</span>
+      </div>
+      <h3>Key Features</h3>
+      <ul>
+        <li>Retrieves the top 3 relevant policy chunks from ChromaDB.</li>
+        <li>Agent 1 (Answerer) drafts a cited answer; Agent 2 (Checker) verifies every statement.</li>
+        <li>Clearly states when a topic is not covered in the policy document.</li>
+      </ul>
+    </div>
+
+    <div id="input-bar" class="input-bar">
+      <input id="q" type="text" placeholder="Type your question here..." />
+      <button id="btn" class="send-btn" onclick="ask()">Send ➤</button>
+    </div>
+  </section>
+
+  <script>
+    const chatView = document.getElementById("chat-view");
+    const chunksView = document.getElementById("chunks-view");
+    const historyView = document.getElementById("history-view");
+    const aboutView = document.getElementById("about-view");
+    const inputBar = document.getElementById("input-bar");
+    const qInput = document.getElementById("q");
+    const btn = document.getElementById("btn");
+
+    const historyItems = [];
+    const recentQuestions = [
+      "What is the sick leave policy?",
+      "How many casual leaves are allowed?",
+      "What is the company stock option policy?"
+    ];
+    let lastChunks = [];
+
+    function renderRecent() {
+      const recentEl = document.getElementById("recent-items");
+      recentEl.innerHTML = "";
+      recentQuestions.slice(0, 5).forEach((q) => {
+        const b = document.createElement("button");
+        b.className = "recent-item";
+        b.innerHTML = `<span>${esc(q)}</span><span>›</span>`;
+        b.onclick = () => {
+          showTab("chat");
+          qInput.value = q;
+          ask();
+        };
+        recentEl.appendChild(b);
+      });
+    }
+
+    function showTab(tab) {
+      chatView.classList.toggle("hidden", tab !== "chat");
+      inputBar.classList.toggle("hidden", tab !== "chat");
+      chunksView.classList.toggle("hidden", tab !== "chunks");
+      historyView.classList.toggle("hidden", tab !== "history");
+      aboutView.classList.toggle("hidden", tab !== "about");
+
+      ["chat", "history", "about"].forEach((t) => {
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
+      });
+      if (tab === "history") renderHistory();
+    }
+
+    qInput.addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatAnswer(text) {
+      const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const isList = lines.length > 1 && lines.every((l) => /^[-•*]\s+/.test(l));
+      const styleCitations = (s) =>
+        esc(s)
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/(?:\[|【)([^\]】]+)(?:\]|】)/g, '<span class="pill pill-blue" style="margin-left:4px;">$1</span>');
+
+      if (isList) {
+        const items = lines.map((l) => `<li>${styleCitations(l.replace(/^[-•*]\s+/, ""))}</li>`).join("");
+        return `<ul style="margin:8px 0 0 18px;padding:0;line-height:1.65;">${items}</ul>`;
+      }
+      return `<div style="margin-top:8px;line-height:1.6;">${lines.map(styleCitations).join("<br>")}</div>`;
+    }
+
+    function formatChunksHtml(chunks) {
+      if (!chunks || !chunks.length) return '<div class="msg-box">No chunks retrieved.</div>';
+      return chunks.map((c, idx) => {
+        const cleanText = c.text.replace(/[\uE000-\uF8FF]/g, "•").replace(/\s+/g, " ").trim();
+        const parts = cleanText
+          .split(/(?:\s*•\s*|\s+(?=\d+\.\s+[A-Z]))/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+
+        let seenOne = false;
+        const bodyHtml = parts.length > 1
+          ? `<div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">${parts.map((p) => {
+              const m = p.match(/^(\d+)\.\s+(.*)$/);
+              if (m) {
+                if (m[1] === "1" && seenOne) {
+                  return `<div style="font-weight:700;color:#0f172a;margin-top:8px;">${esc(p)}</div>`;
+                }
+                if (m[1] === "1") seenOne = true;
+                return `<div style="display:flex;align-items:baseline;gap:8px;"><span class="pill pill-blue" style="min-width:24px;text-align:center;">${m[1]}</span><span>${esc(m[2])}</span></div>`;
+              }
+              if (/^[IVX]+\.\s+/.test(p)) {
+                return `<div style="font-weight:700;color:#0f172a;margin-top:4px;">${esc(p)}</div>`;
+              }
+              return `<div style="display:flex;align-items:baseline;gap:8px;"><span style="color:#2563eb;font-weight:700;">•</span><span>${esc(p)}</span></div>`;
+            }).join("")}</div>`
+          : `<div style="color:#334155;line-height:1.55;margin-top:4px;">${esc(cleanText)}</div>`;
+
+        return `<div class="msg-box" style="margin-bottom:10px;">
+          <div style="font-weight:600;color:#0f172a;">${idx + 1}. Page ${esc(c.page)} · ${esc(c.section)}</div>
+          ${bodyHtml}
+        </div>`;
+      }).join("");
+    }
+
+    async function ask() {
+      const question = qInput.value.trim();
+      if (!question) return;
+      qInput.value = "";
+      btn.disabled = true;
+      const time = nowTime();
+
+      const userDiv = document.createElement("div");
+      userDiv.className = "user-row";
+      userDiv.innerHTML = `
+        <div>
+          <div class="user-bubble">${esc(question)}</div>
+          <div class="user-time">${time}</div>
+        </div>
+        <div class="user-avatar">👤</div>
+      `;
+      chatView.appendChild(userDiv);
+
+      const card = document.createElement("div");
+      card.className = "workflow-card";
+      card.innerHTML = `
+        <div class="step-row">
+          <div class="step-icon icon-blue">🤖</div>
+          <div class="step-body">
+            <div class="step-head">Agent 1: Answerer <span class="pill pill-blue">Generating answer...</span></div>
+            <div class="msg-box">Retrieving top 3 policy chunks and verifying...</div>
+          </div>
+        </div>
+      `;
+      chatView.appendChild(card);
+      chatView.scrollTop = chatView.scrollHeight;
+
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question })
+        });
+        const data = await res.json();
+        lastChunks = data.chunks || [];
+        document.getElementById("chunks-page-body").innerHTML = formatChunksHtml(lastChunks);
+        historyItems.unshift({ question, time, data });
+        renderWorkflow(card, data);
+      } catch (err) {
+        card.innerHTML = `<div class="msg-box">Error: ${esc(err)}</div>`;
+      } finally {
+        btn.disabled = false;
+        chatView.scrollTop = chatView.scrollHeight;
+      }
+    }
+
+    function renderWorkflow(card, data) {
+      const isNotFound = data.status === "NOT_FOUND";
+      if (isNotFound) {
+        card.innerHTML = `
+          <div class="step-row">
+            <div class="step-icon icon-amber">!</div>
+            <div class="step-body">
+              <div class="final-box not-found">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                  <strong>Policy Not Found</strong>
+                  <span class="pill pill-red">NOT_FOUND</span>
+                </div>
+                <div>We don't have a policy like you asked.</div>
+                <div class="sources">Try asking about sick leave, casual leave, or other topics in <code>leave_policy.pdf</code>.</div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const transcript = data.transcript || [];
+      let stepsHtml = "";
+      for (const [speaker, content] of transcript) {
+        const isChecker = speaker.toLowerCase().includes("checker");
+        if (isChecker && typeof content === "object" && content !== null) {
+          const passed = content.verdict === "PASS";
+          const pillCls = passed ? "pill-green" : "pill-amber";
+          const pillText = passed ? "Verification passed" : "Revision requested";
+          const details = (content.statements || [])
+            .map((st) => {
+              const icon = st.supported ? '<span style="color:#16a34a;font-weight:700;">✔</span>' : '<span style="color:#dc2626;font-weight:700;">✘</span>';
+              const reason = st.supported ? "" : ` <span style="color:#b91c1c;">(${esc(st.reason || "Unsupported")})</span>`;
+              return `<li style="margin-bottom:4px;">${icon} ${esc(st.text)}${reason}</li>`;
+            })
+            .join("");
+          const body = details ? `<ul style="margin:0;padding-left:18px;list-style:none;">${details}</ul>` : esc(content.feedback || "Checked.");
+          stepsHtml += `
+            <div class="step-row">
+              <div class="step-icon icon-green">🛡️</div>
+              <div class="step-body">
+                <div class="step-head">${esc(speaker)} <span class="pill ${pillCls}">${pillText}</span></div>
+                <div class="msg-box">${body}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          stepsHtml += `
+            <div class="step-row">
+              <div class="step-icon icon-blue">🤖</div>
+              <div class="step-body">
+                <div class="step-head">${esc(speaker)} <span class="pill pill-blue">Completed</span></div>
+                <div class="msg-box">${formatAnswer(content)}</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const sourcesText = (data.sources && data.sources.length)
+        ? `Sources: leave_policy.pdf — ${data.sources.join(", ")}`
+        : "Sources: None";
+
+      const uid = "card-" + Date.now();
+      const statusBadge = data.status === "VERIFIED"
+        ? '<span class="pill pill-green" style="margin-left:8px;">✔ VERIFIED</span>'
+        : `<span class="pill pill-amber" style="margin-left:8px;">⚠ ${esc(data.status)}</span>`;
+
+      card.innerHTML = `
+        <div style="display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
+          <button class="pill pill-blue" style="border:none;cursor:pointer;" onclick="switchCardTab('${uid}', 'ans', this)">✓ Final Answer</button>
+          <button class="pill" style="border:none;cursor:pointer;background:#f1f5f9;color:#475569;" onclick="switchCardTab('${uid}', 'chunks', this)">📄 Retrieved Chunks (${(data.chunks || []).length})</button>
+          <button class="pill" style="border:none;cursor:pointer;background:#f1f5f9;color:#475569;" onclick="switchCardTab('${uid}', 'conv', this)">🤖 Agent Conversation (${transcript.length})</button>
+        </div>
+        <div id="${uid}-ans">
+          <div class="final-box">
+            <div style="display:flex;align-items:center;margin-bottom:6px;">
+              <strong>Final Answer</strong>${statusBadge}
+            </div>
+            ${formatAnswer(data.final_answer)}
+            <div class="sources">${esc(sourcesText)}</div>
+          </div>
+        </div>
+        <div id="${uid}-chunks" class="hidden">${formatChunksHtml(data.chunks)}</div>
+        <div id="${uid}-conv" class="hidden">${stepsHtml || '<div class="msg-box">No agent steps.</div>'}</div>
+      `;
+    }
+
+    function switchCardTab(uid, tab, b) {
+      ["ans", "chunks", "conv"].forEach((t) => {
+        document.getElementById(`${uid}-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      b.parentElement.querySelectorAll("button").forEach((x) => {
+        x.className = "pill";
+        x.style.background = "#f1f5f9";
+        x.style.color = "#475569";
+      });
+      b.className = "pill pill-blue";
+      b.style.background = "";
+      b.style.color = "";
+    }
+
+    function renderHistory() {
+      const listEl = document.getElementById("history-list");
+      const detailEl = document.getElementById("history-detail");
+      if (!historyItems.length) {
+        listEl.innerHTML = '<div class="msg-box">No questions asked yet.</div>';
+        detailEl.innerHTML = 'Ask a question in Policy Assistant to see history here.';
+        return;
+      }
+      listEl.innerHTML = historyItems.map((item, i) => `
+        <button class="hist-item ${i === 0 ? "active" : ""}" onclick="selectHistory(${i}, this)">
+          <div style="font-weight:600;font-size:13.5px;">${esc(item.question)}</div>
+          <div style="font-size:11.5px;color:#64748b;margin-top:4px;">${esc(item.time)} · ${esc(item.data.status)}</div>
+        </button>
+      `).join("");
+      selectHistory(0, listEl.querySelector("button"));
+    }
+
+    function selectHistory(idx, btnEl) {
+      document.querySelectorAll(".hist-item").forEach((el) => el.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      const item = historyItems[idx];
+      const detailEl = document.getElementById("history-detail");
+      detailEl.innerHTML = `
+        <div style="font-weight:600;margin-bottom:8px;">${esc(item.question)}</div>
+        ${formatAnswer(item.data.final_answer)}
+        <div class="sources">Sources: ${esc((item.data.sources || []).join(", ") || "None")}</div>
+      `;
+    }
+
+    function clearHistory() {
+      historyItems.length = 0;
+      renderHistory();
+    }
+
+    renderRecent();
+  </script>
+</body>
+</html>
