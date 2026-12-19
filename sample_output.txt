@@ -1,0 +1,135 @@
+﻿=== QUESTION ===
+What is the sick leave policy?
+
+=== RETRIEVED CHUNKS ===
+[Page 4 | Section 7. Holiday | distance=0.7000] d as leave  without pay, unless given valid reasons to the management.        3.  Sick  Leave   All staff have 8 days s...
+[Page 3 | Section RURAL EDUCATION AND CHILD HEALTH SOCIETY OF INDIA | distance=0.7279] f  providing rest, recuperation of health and for fulfilling social obligations. This  provides for a healthy and effici...
+[Page 4 | Section 7. Holiday | distance=0.9855] ce SL is exhausted, no salary can be drawn for the remaining period of sickness.   Intervening National / Festival / De...
+
+=== AGENT CONVERSATION ===
+[Answerer]
+- All staff receive 8 days of sick leave each year [Page 4 | Section 7. Holiday].  
+- A medical certificate is required for sick leave exceeding 3 days [Page 4 | Section 7. Holiday].  
+- Sick leave can be accumulated up to a maximum of 60 days; any balance beyond that is not carried [Page 4 | Section 7. Holiday].  
+- Sick leave cannot be encashed [Page 4 | Section 7. Holiday].  
+- If sick leave is exhausted, no salary is paid for additional sickness days [Page 4 | Section 7. Holiday].  
+- Unused sick leave remaining on 31 December is carried forward to the next year [Page 4 | Section 7. Holiday].  
+- National, festival, or declared holidays that fall during sick leave count as part of the leave [Page 4 | Section 7. Holiday].  
+- Employees must notify their HOD on the same day of sickness by phone [Page 4 | Section 7. Holiday].  
+- The leave policy applies to all permanent staff and the leave year runs 1 January to 31 December [Page 3 | Section RURAL EDUCATION AND CHILD HEALTH SOCIETY OF INDIA].
+
+[Checker (Round 1/2)]
+Verdict: FAIL
+  ✔ All staff receive 8 days of sick leave each year [Page 4 | Section 7. Holiday].
+  ✔ A medical certificate is required for sick leave exceeding 3 days [Page 4 | Section 7. Holiday].
+  ✘ Sick leave can be accumulated up to a maximum of 60 days; any balance beyond that is not carried [Page 4 | Section 7. Holiday]. (The excerpt states a maximum of 60 days but does not explicitly say that any balance beyond 60 days is not carried forward.)
+  ✔ Sick leave cannot be encashed [Page 4 | Section 7. Holiday].
+  ✔ If sick leave is exhausted, no salary is paid for additional sickness days [Page 4 | Section 7. Holiday].
+  ✔ Unused sick leave remaining on 31 December is carried forward to the next year [Page 4 | Section 7. Holiday].
+  ✔ National, festival, or declared holidays that fall during sick leave count as part of the leave [Page 4 | Section 7. Holiday].
+  ✔ Employees must notify their HOD on the same day of sickness by phone [Page 4 | Section 7. Holiday].
+  ✔ The leave policy applies to all permanent staff and the leave year runs 1 January to 31 December [Page 3 | Section RURAL EDUCATION AND CHILD HEALTH SOCIETY OF INDIA].
+Feedback: Remove or rephrase the clause about balances beyond 60 days not being carried, as the policy does not state this explicitly.
+
+[Answerer, revised (Round 1/2)]
+- All staff have 8 days of sick leave annually [Page 4 | Section 7. Holiday].  
+- A medical certificate is required for sick leave exceeding 3 days [Page 4 | Section 7. Holiday].  
+- Sick leave can be accumulated up to a maximum of 60 days [Page 4 | Section 7. Holiday].  
+- Sick leave cannot be encashed [Page 4 | Section 7. Holiday].  
+- Once sick leave is exhausted, no salary is drawn for the remaining period of sickness [Page 4 | Section 7. Holiday].  
+- Unused sick leave remaining on 31 December is carried forward to the next year [Page 4 | Section 7. Holiday].  
+- Intervening national, festival, or declared holidays count as part of the leave [Page 4 | Section 7. Holiday].  
+- Employees must notify their HOD on the same day of sickness by phone [Page 4 | Section 7. Holiday].  
+- The leave policy applies to all permanent staff, and the leave year runs 1 January to 31 December [Page 3 | Section RURAL EDUCATION AND CHILD HEALTH SOCIETY OF INDIA].
+
+[Checker (Round 2/2)]
+Verdict: PASS
+  ✔ All staff have 8 days of sick leave annually [Page 4 | Section 7. Holiday].
+  ✔ A medical certificate is required for sick leave exceeding 3 days [Page 4 | Section 7. Holiday].
+  ✔ Sick leave can be accumulated up to a maximum of 60 days [Page 4 | Section 7. Holiday].
+  ✔ Sick leave cannot be encashed [Page 4 | Section 7. Holiday].
+  ✔ Once sick leave is exhausted, no salary is drawn for the remaining period of sickness [Page 4 | Section 7. Holiday].
+  ✔ Unused sick leave remaining on 31 December is carried forward to the next year [Page 4 | Section 7. Holiday].
+  ✔ Intervening national, festival, or declared holidays count as part of the leave [Page 4 | Section 7. Holiday].
+  ✔ Employees must notify their HOD on the same day of sickness by phone [Page 4 | Section 7. Holiday].
+  ✔ The leave policy applies to all permanent staff, and the leave year runs 1 January to 31 December [Page 3 | Section RURAL EDUCATION AND CHILD HEALTH SOCIETY OF INDIA].
+
+=== FINAL ANSWER ===
+- All staff have 8 days of sick leave annually [Page 4 | Section 7. Holiday].  
+- A medical certificate is required for sick leave exceeding 3 days [Page 4 | Section 7. Holiday].  
+- Sick leave can be accumulated up to a maximum of 60 days [Page 4 | Section 7. Holiday].  
+- Sick leave cannot be encashed [Page 4 | Section 7. Holiday].  
+- Once sick leave is exhausted, no salary is drawn for the remaining period of sickness [Page 4 | Section 7. Holiday].  
+- Unused sick leave remaining on 31 December is carried forward to the next year [Page 4 | Section 7. Holiday].  
+- Intervening national, festival, or declared holidays count as part of the leave [Page 4 | Section 7. Holiday].  
+- Employees must notify their HOD on the same day of sickness by phone [Page 4 | Section 7. Holiday].  
+- The leave policy applies to all permanent staff, and the leave year runs 1 January to 31 December [Page 3 | Section RURAL EDUCATION AND CHILD HEALTH SOCIETY OF INDIA].
+Sources: Page 4, Page 3
+Status: VERIFIED
+
+
+
+============================================================
+
+
+
+=== QUESTION ===
+How many casual leaves are allowed?
+
+=== RETRIEVED CHUNKS ===
+[Page 4 | Section 7. Holiday | distance=1.0612] VI. Types Of Leave  1. Casual Leaves  2. Privilege leaves/ Paid leaves / Earned leaves  3. Sick Leave  4. Maternity Leav...
+[Page 2 | Section RURAL EDUCATION AND CHILD HEALTH SOCIETY OF INDIA | distance=1.2212] RURAL EDUCATION AND CHILD HEALTH SOCIETY OF INDIA  (REACH’s)MUDDEBIHAL,VIJAPUR         Sl.No Table of Contents Page  No ...
+[Page 7 | Section 9. Balipadyami | distance=1.3855]  Leave sanctioning authority has the right to modify the existing leave rules or  amend fresh leave rules as and when n...
+
+=== AGENT CONVERSATION ===
+[Answerer]
+Full‑time staff are allowed 8 days of casual leave per year. [Page 4, Section 7]
+
+[Checker (Round 1/2)]
+Verdict: PASS
+  ✔ Full‑time staff are allowed 8 days of casual leave per year.
+
+=== FINAL ANSWER ===
+Full‑time staff are allowed 8 days of casual leave per year. [Page 4, Section 7]
+Sources: Page 4, Section 7
+Status: VERIFIED
+
+
+
+============================================================
+
+
+
+=== QUESTION ===
+What is the company's stock option policy?
+
+=== RETRIEVED CHUNKS ===
+[Page 3 | Section RURAL EDUCATION AND CHILD HEALTH SOCIETY OF INDIA | distance=1.4121] f  providing rest, recuperation of health and for fulfilling social obligations. This  provides for a healthy and effici...
+[Page 7 | Section 9. Balipadyami | distance=1.4827] icy.       We are committed to reviewing our policy and good practice annually.      This policy  Approved  By        D...
+[Page 6 | Section 9. Balipadyami | distance=1.6773] g.    VI. General Notice     All leave calculated basis on  the calendar year .   A leave application shall be submitt...
+
+=== AGENT CONVERSATION ===
+=== FINAL ANSWER ===
+This is not covered in the policy document.
+Sources: None
+Status: NOT_FOUND
+
+
+
+============================================================
+
+
+
+=== QUESTION ===
+Who won the cricket world cup?
+
+=== RETRIEVED CHUNKS ===
+[Page 3 | Section RURAL EDUCATION AND CHILD HEALTH SOCIETY OF INDIA | distance=1.6776] I. Introduction                      Rural Education & Child Health Society (India) is a social service  organization re...
+[Page 7 | Section 9. Balipadyami | distance=1.7075] Name             :    Date               :                                                                    Date      ...
+[Page 6 | Section 9. Balipadyami | distance=1.7507] 5.   Nagara Panchami  6.   Ayudha Pooja  7. Dussehra  8. Naraka Chaturdashi  9. Balipadyami                       In cas...
+
+=== AGENT CONVERSATION ===
+=== FINAL ANSWER ===
+This is not covered in the policy document.
+Sources: None
+Status: NOT_FOUND
