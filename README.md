@@ -46,3 +46,7 @@ python -m src.ingest
 python -m src.web
 ```
 Then open **http://127.0.0.1:8000** in your browser.
+
+## Output
+
+<img width="1917" height="972" alt="image" src="https://github.com/user-attachments/assets/17ee9646-4b7b-49a3-bd80-4c7d1da31152" />
