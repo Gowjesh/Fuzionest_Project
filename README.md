@@ -26,13 +26,28 @@ A Policy Assistant that answers HR and leave policy questions from a document an
 
 ## Setup
 
+Open PowerShell/Terminal in the project folder and run these commands one by one:
+
+**1. Create the virtual environment:**
 ```powershell
 python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
-# Add your GROQ_API_KEY in .env
 ```
+
+**2. Activate the virtual environment:**
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+**3. Install dependencies:**
+```powershell
+pip install -r requirements.txt
+```
+
+**4. Create `.env` and add your `GROQ_API_KEY`:**
+```powershell
+copy .env.example .env
+```
+Open `.env` and replace `your_key_here` with your Groq API key.
 
 ## Run
 
