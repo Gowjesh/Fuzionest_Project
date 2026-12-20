@@ -1,6 +1,6 @@
 # Policy Assistant (Two-Agent RAG System)
 
-A Policy Assistant that answers HR and leave policy questions from a document and checks its own answers.
+Policy Assistant is a Retrieval-Augmented Generation (RAG) application that answers HR and leave policy questions strictly from a single PDF document (`data/leave_policy.pdf`). Instead of trusting a single LLM response, it uses **two AI agents**—an **Answerer** and a **Checker**—to verify every statement against the retrieved policy text before showing the final answer.
 
 ## Stack
 
@@ -8,14 +8,15 @@ A Policy Assistant that answers HR and leave policy questions from a document an
 - **Vector Database:** ChromaDB (`chroma_db/`)
 - **Embeddings:** `sentence-transformers` (`all-MiniLM-L6-v2`)
 - **LLM:** Groq (`openai/gpt-oss-120b` via `src/llm.py`)
+- **Interfaces:** CLI (`src/main.py`) and Web UI (`src/web.py`)
 
 ## How It Works
 
-1. **Ingest:** Splits the document into chunks, embeds them, and stores them in ChromaDB with page and section metadata.
-2. **Agent 1 (Answerer):** Retrieves the 3 most relevant chunks and writes an answer that cites the page or section.
-3. **Agent 2 (Checker):** Checks every statement in the answer against the same 3 chunks. If anything is unsupported, it sends feedback and the Answerer revises (at most 2 rounds).
-4. **Output:** Prints the conversation between the two agents, then the final answer with its sources.
-5. **Not in Document:** If the document does not contain the answer, it says so clearly without making one up.
+1. **Ingest:** Splits `data/leave_policy.pdf` page by page into overlapping chunks, embeds them with `all-MiniLM-L6-v2`, and stores them in ChromaDB with `page` and `section` metadata.
+2. **Agent 1 (Answerer):** Retrieves the top 3 most relevant chunks from ChromaDB and writes a short answer citing `[Page N]` or `[Page N, Section X]`.
+3. **Agent 2 (Checker):** Audits every statement in the answer against those exact same 3 chunks. If any statement is unsupported, it sends feedback and the Answerer revises (up to 2 rounds).
+4. **Output:** Displays the conversation between the two agents, followed by the final verified answer and its sources.
+5. **Not in Document:** If the question is outside the policy (via the retriever distance threshold or the Answerer's `NOT_FOUND` rule), it says so clearly without making anything up.
 
 ## Document Source
 
