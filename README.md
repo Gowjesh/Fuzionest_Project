@@ -63,6 +63,11 @@ python -m src.web
 ```
 Then open **http://127.0.0.1:8000** in your browser.
 
+## Environment & Security
+
+- `.env.example` provides the template for `GROQ_API_KEY`.
+- `.env` (containing your API key), `chroma_db/`, `venv/`, and `__pycache__/` are listed in `.gitignore` so secrets are never committed.
+
 ## Output
 
 <img width="1917" height="972" alt="image" src="https://github.com/user-attachments/assets/17ee9646-4b7b-49a3-bd80-4c7d1da31152" />
