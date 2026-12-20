@@ -12,11 +12,12 @@ Policy Assistant is a Retrieval-Augmented Generation (RAG) application that answ
 
 ## How It Works
 
-1. **Ingest:** Splits `data/leave_policy.pdf` page by page into overlapping chunks, embeds them with `all-MiniLM-L6-v2`, and stores them in ChromaDB with `page` and `section` metadata.
-2. **Agent 1 (Answerer):** Retrieves the top 3 most relevant chunks from ChromaDB and writes a short answer citing `[Page N]` or `[Page N, Section X]`.
-3. **Agent 2 (Checker):** Audits every statement in the answer against those exact same 3 chunks. If any statement is unsupported, it sends feedback and the Answerer revises (up to 2 rounds).
-4. **Output:** Displays the conversation between the two agents, followed by the final verified answer and its sources.
-5. **Not in Document:** If the question is outside the policy (via the retriever distance threshold or the Answerer's `NOT_FOUND` rule), it says so clearly without making anything up.
+1. **Ingest & Chunking (`src/ingest.py`):** Reads `data/leave_policy.pdf` page by page (never merging text across pages), splits each page into overlapping ~450-character chunks (80-character overlap), and detects section headings.
+2. **Embeddings & Vector Store:** Converts each chunk into a vector embedding using `sentence-transformers` (`all-MiniLM-L6-v2`) and stores it in ChromaDB (`chroma_db/`) with `page` and `section` metadata.
+3. **Retrieval (`src/retriever.py`):** Embeds the user's question and fetches the top 3 most similar chunks from ChromaDB. If the best match distance is above `MAX_DISTANCE = 1.2`, it stops early and reports that the topic is not covered.
+4. **Agent 1 — Answerer (`src/answerer.py`):** Reads only those 3 chunks and writes a short, factual answer citing `[Page N]` or `[Page N, Section X]` after each statement (or replies `NOT_FOUND` if the answer is absent).
+5. **Agent 2 — Checker (`src/checker.py`):** Audits every statement in the Answerer's draft against the exact same 3 chunks and returns structured JSON (`PASS` or `FAIL`). If anything is unsupported, it sends feedback and the Answerer revises (up to 2 rounds).
+6. **Output:** Displays the agent conversation, the final verified answer with sources, and a clear not-covered message when the policy does not contain the answer.
 
 ## Document Source
 
