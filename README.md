@@ -1,23 +1,23 @@
-# Policy Assistant (Two-Agent RAG System)
+# Policy Assistant (Two-Agent RAG)
 
-Policy Assistant is a Retrieval-Augmented Generation (RAG) application that answers HR and leave policy questions strictly from a single PDF document (`data/leave_policy.pdf`). Instead of trusting a single LLM response, it uses **two AI agents**—an **Answerer** and a **Checker**—to verify every statement against the retrieved policy text before showing the final answer.
+This is a small RAG app I built to answer HR and leave policy questions from `data/leave_policy.pdf`. Instead of letting one LLM answer and hoping it doesn't hallucinate, it uses **two agents**—an **Answerer** and a **Checker**—that talk to each other to verify every claim before showing the final answer.
 
-## Stack
+## Tech Stack
 
-- **Language:** Python 3.10+
-- **Vector Database:** ChromaDB (`chroma_db/`)
-- **Embeddings:** `sentence-transformers` (`all-MiniLM-L6-v2`)
-- **LLM:** Groq (`openai/gpt-oss-120b` via `src/llm.py`)
-- **Interfaces:** CLI (`src/main.py`) and Web UI (`src/web.py`)
+- **Python 3.10+**
+- **ChromaDB** (`chroma_db/`) for local vector storage
+- **sentence-transformers** (`all-MiniLM-L6-v2`) for embeddings
+- **Groq** (`openai/gpt-oss-120b` in `src/llm.py`) for the LLM
+- **CLI & Web UI** (`src/main.py` and `src/web.py`)
 
 ## How It Works
 
-1. **Ingest & Chunking (`src/ingest.py`):** Reads `data/leave_policy.pdf` page by page (never merging text across pages), splits each page into overlapping ~450-character chunks (80-character overlap), and detects section headings.
-2. **Embeddings & Vector Store:** Converts each chunk into a vector embedding using `sentence-transformers` (`all-MiniLM-L6-v2`) and stores it in ChromaDB (`chroma_db/`) with `page` and `section` metadata.
-3. **Retrieval (`src/retriever.py`):** Embeds the user's question and fetches the top 3 most similar chunks from ChromaDB. If the best match distance is above `MAX_DISTANCE = 1.2`, it stops early and reports that the topic is not covered.
-4. **Agent 1 — Answerer (`src/answerer.py`):** Reads only those 3 chunks and writes a short, factual answer citing `[Page N]` or `[Page N, Section X]` after each statement (or replies `NOT_FOUND` if the answer is absent).
-5. **Agent 2 — Checker (`src/checker.py`):** Audits every statement in the Answerer's draft against the exact same 3 chunks and returns structured JSON (`PASS` or `FAIL`). If anything is unsupported, it sends feedback and the Answerer revises (up to 2 rounds).
-6. **Output:** Displays the agent conversation, the final verified answer with sources, and a clear not-covered message when the policy does not contain the answer.
+1. **Chunking & Ingestion (`src/ingest.py`):** Reads `data/leave_policy.pdf` one page at a time (without merging across pages so page numbers stay accurate) and splits each page into ~450-character chunks with an 80-character overlap.
+2. **Embeddings & Storage:** Turns each chunk into a vector using `all-MiniLM-L6-v2` and saves it in ChromaDB (`chroma_db/`) along with its `page` and `section` metadata.
+3. **Retrieval (`src/retriever.py`):** Embeds your question and pulls the top 3 closest chunks from ChromaDB. If the best match is above `MAX_DISTANCE = 1.2`, it stops right there and tells you the topic isn't covered.
+4. **Agent 1 — Answerer (`src/answerer.py`):** Looks at only those 3 chunks and drafts a short answer with `[Page N]` citations (or replies `NOT_FOUND` if the answer isn't there).
+5. **Agent 2 — Checker (`src/checker.py`):** Checks every statement in the draft against the same 3 chunks and returns JSON (`PASS` or `FAIL`). If anything is unsupported, it sends feedback and the Answerer revises (up to 2 rounds).
+6. **Output:** Shows the agent conversation, the final verified answer with sources, or a clear not-covered message.
 
 ## Document Source
 
