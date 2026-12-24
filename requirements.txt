@@ -3,3 +3,5 @@ sentence-transformers
 pypdf
 groq
 python-dotenv
+pypdfium2
+rapidocr-onnxruntime

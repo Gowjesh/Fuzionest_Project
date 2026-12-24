@@ -86,8 +86,25 @@ def ingest() -> None:
     chunks_per_page: dict[int, int] = {}
     current_section = "N/A"
 
+    ocr_engine = None
+    pdfium_doc = None
+
     for page_num, page in enumerate(reader.pages, start=1):
-        page_text = page.extract_text() or ""
+        page_text = (page.extract_text() or "").strip()
+        if not page_text:
+            if ocr_engine is None:
+                import numpy as np
+                import pypdfium2 as pdfium
+                from rapidocr_onnxruntime import RapidOCR
+
+                ocr_engine = RapidOCR()
+                pdfium_doc = pdfium.PdfDocument(PDF_PATH)
+            bitmap = pdfium_doc[page_num - 1].render(scale=2)
+            pil_img = bitmap.to_pil()
+            result, _ = ocr_engine(np.array(pil_img))
+            if result:
+                page_text = "\n".join(line[1] for line in result)
+
         page_chunks = _split_page_text(page_text)
         chunks_per_page[page_num] = len(page_chunks)
 
